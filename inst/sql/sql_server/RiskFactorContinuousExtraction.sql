@@ -34,31 +34,31 @@ SELECT *
 FROM
 (
 SELECT
-IFNULL(non_cases.characterization_case_id, cases.characterization_case_id) as characterization_case_id,
-IFNULL(non_cases.covariate_id, cases.covariate_id) as covariate_id,
-IFNULL(non_case_count_value, 0) as non_case_count_value,
-IFNULL(case_count_value, 0) as case_count_value,
-IFNULL(non_case_min_value, 0) as non_case_min_value,
-IFNULL(case_min_value, 0) as case_min_value,
-IFNULL(non_case_max_value, 0) as non_case_max_value,
-IFNULL(case_max_value, 0) as case_max_value,
-IFNULL(non_case_average_value, 0) as non_case_average_value,
-IFNULL(case_average_value, 0) as case_average_value,
-IFNULL(non_case_median_value, 0) as non_case_median_value,
-IFNULL(case_median_value, 0) as case_median_value,
-IFNULL(non_case_p10_value, 0) as non_case_p10_value,
-IFNULL(case_p10_value, 0) as case_p10_value,
-IFNULL(non_case_p25_value, 0) as non_case_p25_value,
-IFNULL(case_p25_value, 0) as case_p25_value,
-IFNULL(non_case_p75_value, 0) as non_case_p75_value,
-IFNULL(case_p75_value, 0) as case_p75_value,
-IFNULL(non_case_p90_value, 0) as non_case_p90_value,
-IFNULL(case_p90_value, 0) as case_p90_value,
-IFNULL(non_case_standard_deviation, 0) as non_case_standard_deviation,
-IFNULL(case_standard_deviation, 0) as case_standard_deviation,
-(IFNULL(case_average_value, 0.0) - IFNULL(non_case_average_value, 0.0))/
+COALESCE(non_cases.characterization_case_id, cases.characterization_case_id) as characterization_case_id,
+COALESCE(non_cases.covariate_id, cases.covariate_id) as covariate_id,
+COALESCE(non_case_count_value, 0) as non_case_count_value,
+COALESCE(case_count_value, 0) as case_count_value,
+COALESCE(non_case_min_value, 0) as non_case_min_value,
+COALESCE(case_min_value, 0) as case_min_value,
+COALESCE(non_case_max_value, 0) as non_case_max_value,
+COALESCE(case_max_value, 0) as case_max_value,
+COALESCE(non_case_average_value, 0) as non_case_average_value,
+COALESCE(case_average_value, 0) as case_average_value,
+COALESCE(non_case_median_value, 0) as non_case_median_value,
+COALESCE(case_median_value, 0) as case_median_value,
+COALESCE(non_case_p10_value, 0) as non_case_p10_value,
+COALESCE(case_p10_value, 0) as case_p10_value,
+COALESCE(non_case_p25_value, 0) as non_case_p25_value,
+COALESCE(case_p25_value, 0) as case_p25_value,
+COALESCE(non_case_p75_value, 0) as non_case_p75_value,
+COALESCE(case_p75_value, 0) as case_p75_value,
+COALESCE(non_case_p90_value, 0) as non_case_p90_value,
+COALESCE(case_p90_value, 0) as case_p90_value,
+COALESCE(non_case_standard_deviation, 0) as non_case_standard_deviation,
+COALESCE(case_standard_deviation, 0) as case_standard_deviation,
+(COALESCE(case_average_value, 0.0) - COALESCE(non_case_average_value, 0.0))/
 SQRT(
-(POWER(IFNULL(case_standard_deviation, 0.0),2) + POWER(IFNULL(non_case_standard_deviation, 0.0),2))
+(POWER(COALESCE(case_standard_deviation, 0.0),2) + POWER(COALESCE(non_case_standard_deviation, 0.0),2))
 /2.0) as standardized_mean_difference
 
 
@@ -113,5 +113,5 @@ AND non_cases.covariate_id = cases.covariate_id
 ) temp
 
 WHERE  abs(temp.standardized_mean_difference) >= @smd_min
-AND (IFNULL(non_case_count_value, 0) + IFNULL(case_count_value, 0) ) >= @min_count
+AND (COALESCE(non_case_count_value, 0) + COALESCE(case_count_value, 0) ) >= @min_count
 ;

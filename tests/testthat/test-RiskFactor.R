@@ -9,6 +9,45 @@ tempFolder2 <- tempfile("runRf2")
 on.exit(unlink(tempFolder1, recursive = TRUE), add = TRUE)
 
 
+test_that("SQL Server risk factor extraction templates do not use IFNULL", {
+  renderRiskFactorSql <- function(sqlFilename, efficientMode) {
+    SqlRender::loadRenderTranslateSql(
+      sqlFilename = sqlFilename,
+      packageName = "Characterization",
+      dbms = "sql server",
+      tempEmulationSchema = "scratch",
+      characterization_schema = "scratch",
+      characterization_table = "characterization_cohorts",
+      case_settings_table = "case_settings",
+      characterization_case_ids = "1,2",
+      characterization_fe_table = "#fe_covariate_rf",
+      efficient_mode = efficientMode,
+      smd_min = 0.01,
+      min_count = 5
+    )
+  }
+
+  for (efficientMode in c(TRUE, FALSE)) {
+    binarySql <- renderRiskFactorSql("RiskFactorBinaryExtraction.sql", efficientMode)
+    continuousSql <- renderRiskFactorSql("RiskFactorContinuousExtraction.sql", efficientMode)
+
+    testthat::expect_false(grepl("\\bIFNULL\\s*\\(", binarySql, ignore.case = TRUE))
+    testthat::expect_false(grepl("\\bIFNULL\\s*\\(", continuousSql, ignore.case = TRUE))
+    testthat::expect_true(grepl("\\bCOALESCE\\s*\\(", binarySql, ignore.case = TRUE))
+    testthat::expect_true(grepl("\\bCOALESCE\\s*\\(", continuousSql, ignore.case = TRUE))
+  }
+
+  sqlServerFiles <- list.files(
+    system.file("sql", "sql_server", package = "Characterization"),
+    pattern = "\\.sql$",
+    full.names = TRUE
+  )
+  testthat::expect_gt(length(sqlServerFiles), 0)
+  sqlServerSql <- paste(unlist(lapply(sqlServerFiles, readLines, warn = FALSE)), collapse = "\\n")
+  testthat::expect_false(grepl("\\bIFNULL\\s*\\(", sqlServerSql, ignore.case = TRUE))
+})
+
+
 test_that("createRiskFactorSettings", {
   targetIds <- sample(x = 100, size = sample(10, 1))
   outcomeIds <- sample(x = 100, size = sample(10, 1))
